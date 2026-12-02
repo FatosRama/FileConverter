@@ -4,7 +4,7 @@ Right-click a file in Windows Explorer → **Convert to** → pick a format. Wor
 
 | Files | Can become | Engine |
 |---|---|---|
-| jpg, png, bmp, gif, tiff, webp, ico | jpg, png, webp, bmp, gif, tiff, ico, pdf | ImageMagick (bundled) |
+| jpg, png, bmp, gif, tiff, webp, ico, avif, heic/heif (iPhone) | jpg, png, webp, avif, bmp, gif, tiff, ico, pdf | ImageMagick (bundled) |
 | mp4, mkv, avi, mov, wmv, webm, flv, m4v, 3gp | mp4, mkv, avi, webm, gif, mp3, wav | FFmpeg (bundled) |
 | mp3, wav, flac, ogg, m4a, aac, wma, opus | mp3, wav, flac, ogg, m4a | FFmpeg (bundled) |
 | pdf | docx, rtf, txt | Microsoft Word |
@@ -40,6 +40,10 @@ Right-click menu (registry, current user)
 - ImageMagick memory use is capped at 256 MB, and it uses the Q8 build (half the RAM of Q16).
   Converting a 24-megapixel photo peaked at ~150 MB.
 - PNG output uses faster compression (1.5–3× faster on big photos, ~10% larger files).
+- AVIF output uses encoder speed 8 (~2.4× faster than the default, same visual quality).
+  Creating AVIF is still the slowest image conversion: 0.8 s for a 12 MP photo on a modern PC,
+  so an estimated 3–4 s on an old one.
+- Phone photos stored sideways (EXIF orientation) are rotated upright when converted.
 - No GUI framework, so there are no DirectX 12 / Vulkan requirements.
 
 ## Development setup

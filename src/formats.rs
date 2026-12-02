@@ -61,11 +61,16 @@ const AV: Engine = Engine::Ffmpeg;
 pub static GROUPS: &[Group] = &[
     Group {
         name: "Images",
-        inputs: &["jpg", "jpeg", "png", "bmp", "gif", "tif", "tiff", "webp", "ico"],
+        // HEIC/HEIF (iPhone photos) can be read but not written by ImageMagick,
+        // so they are inputs only.
+        inputs: &[
+            "jpg", "jpeg", "png", "bmp", "gif", "tif", "tiff", "webp", "ico", "avif", "heic", "heif",
+        ],
         targets: &[
             t("jpg", "JPEG image (.jpg)", IMG),
             t("png", "PNG image (.png)", IMG),
             t("webp", "WebP image (.webp)", IMG),
+            t("avif", "AVIF image (.avif)", IMG),
             t("bmp", "Bitmap image (.bmp)", IMG),
             t("gif", "GIF image (.gif)", IMG),
             t("tiff", "TIFF image (.tiff)", IMG),
@@ -208,6 +213,18 @@ mod tests {
         assert!(!jpeg.contains(&"jpg"));
         assert!(jpeg.contains(&"png"));
         assert!(jpeg.contains(&"pdf"));
+    }
+
+    #[test]
+    fn avif_converts_both_ways_and_heic_is_input_only() {
+        let avif: Vec<_> = targets_for("avif").iter().map(|t| t.ext).collect();
+        assert!(avif.contains(&"jpg") && !avif.contains(&"avif"));
+        assert!(find_target("png", "avif").is_some());
+
+        for ext in ["heic", "HEIF"] {
+            assert!(find_target(ext, "jpg").is_some(), "{ext} -> jpg");
+        }
+        assert!(find_target("jpg", "heic").is_none());
     }
 
     #[test]
