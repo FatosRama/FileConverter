@@ -1,0 +1,43 @@
+use std::path::Path;
+use std::process::Command;
+use std::time::Duration;
+
+use anyhow::Result;
+
+use super::run_tool;
+use crate::paths;
+
+pub fn convert(input: &Path, output: &Path, target: &str) -> Result<()> {
+    let mut cmd = Command::new(paths::engine_exe("imagemagick", "magick.exe"));
+
+    // Cap RAM use for low-memory PCs; ImageMagick uses disk beyond this.
+    cmd.args(["-limit", "memory", "256MiB", "-limit", "map", "512MiB"]);
+
+    // Formats that can't hold several frames get only the first frame of an
+    // animated GIF / multi-page TIFF, instead of one file per frame.
+    let keeps_all_frames = matches!(target, "gif" | "tiff" | "pdf" | "webp");
+    let mut source = input.as_os_str().to_owned();
+    if !keeps_all_frames {
+        source.push("[0]");
+    }
+    cmd.arg(source);
+
+    match target {
+        // No transparency in JPEG/BMP: put it on white, not black.
+        "jpg" => {
+            cmd.args(["-background", "white", "-alpha", "remove", "-alpha", "off"]);
+            cmd.args(["-quality", "90"]);
+        }
+        "bmp" => {
+            cmd.args(["-background", "white", "-alpha", "remove", "-alpha", "off"]);
+        }
+        "ico" => {
+            cmd.args(["-resize", "256x256>"]);
+            cmd.args(["-define", "icon:auto-resize=256,128,64,48,32,16"]);
+        }
+        _ => {}
+    }
+
+    cmd.arg(output);
+    run_tool(cmd, Some(Duration::from_secs(5 * 60)))
+}

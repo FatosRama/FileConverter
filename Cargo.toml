@@ -1,0 +1,33 @@
+[package]
+name = "file-converter"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+description = "Adds a right-click \"Convert to\" menu to Windows Explorer"
+license = "MIT"
+
+# Two programs share one library:
+#   fileconverter.exe        - runs when you click a menu item (no console window)
+#   fileconverter-setup.exe  - adds/removes the right-click menu (console program)
+[[bin]]
+name = "fileconverter"
+path = "src/bin/fileconverter.rs"
+
+[[bin]]
+name = "fileconverter-setup"
+path = "src/bin/setup.rs"
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+tauri-winrt-notification = "0.8"
+winreg = "0.56"
+
+[profile.release]
+# Small, fast binary. No `target-cpu=native`: the default x86-64 baseline runs on
+# old CPUs such as 2nd-gen Core i5 (no AVX2 required).
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

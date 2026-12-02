@@ -1,0 +1,4 @@
+/target
+/dist
+# Engine binaries (FFmpeg, ImageMagick) are downloaded separately, see README
+/engines
