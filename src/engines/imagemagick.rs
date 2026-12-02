@@ -28,6 +28,11 @@ pub fn convert(input: &Path, output: &Path, target: &str) -> Result<()> {
             cmd.args(["-background", "white", "-alpha", "remove", "-alpha", "off"]);
             cmd.args(["-quality", "90"]);
         }
+        // zlib level 3 instead of ImageMagick's default 7: 1.5-3x faster on
+        // large photos for ~10% bigger files. Matters a lot on old CPUs.
+        "png" => {
+            cmd.args(["-define", "png:compression-level=3"]);
+        }
         "bmp" => {
             cmd.args(["-background", "white", "-alpha", "remove", "-alpha", "off"]);
         }

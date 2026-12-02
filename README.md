@@ -37,7 +37,9 @@ Right-click menu (registry, current user)
 - Engines run at below-normal priority, so the PC stays usable.
 - Fast encoder presets, because there's no GPU video encoding on this hardware.
 - MKV conversion first tries copying the streams without re-encoding (seconds instead of minutes).
-- ImageMagick memory use is capped at 256 MB.
+- ImageMagick memory use is capped at 256 MB, and it uses the Q8 build (half the RAM of Q16).
+  Converting a 24-megapixel photo peaked at ~150 MB.
+- PNG output uses faster compression (1.5–3× faster on big photos, ~10% larger files).
 - No GUI framework, so there are no DirectX 12 / Vulkan requirements.
 
 ## Development setup
@@ -52,14 +54,21 @@ Right-click menu (registry, current user)
 
 ## Engines
 
-Download the engines and place them like this. The `engines` folder is not committed to git.
+The engines live in an `engines` folder, which is not committed to git:
 
 ```
 engines\
   ffmpeg\ffmpeg.exe          ← from https://www.gyan.dev/ffmpeg/builds/ ("release essentials", bin\ffmpeg.exe)
-  imagemagick\magick.exe     ← from https://imagemagick.org/script/download.php#windows
-                               ("portable" Q16 x64 zip: extract the whole zip into this folder)
+  imagemagick\magick.exe     ← run .\scripts\fetch-imagemagick.ps1
 ```
+
+`fetch-imagemagick.ps1` downloads the portable build from ImageMagick's official GitHub
+releases and checks its SHA-256 checksum before extracting. It uses the **Q8** build (half
+the memory of the default Q16) and keeps only `magick.exe` plus its config and license files,
+about 32 MB instead of 250 MB. Use `-Arch x86` for 32-bit Windows, or `-Version 7.1.2-36` to
+pin a release.
+
+A development build in `target\release\` also finds the project's `engines\` folder.
 
 If an engine isn't bundled, the program falls back to one on `PATH`.
 Office conversions use the Word, Excel and PowerPoint already installed on the PC.

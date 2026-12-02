@@ -11,13 +11,16 @@ pub fn app_dir() -> PathBuf {
 
 /// Bundled engine at `<app>\engines\<folder>\<exe>`; falls back to the bare
 /// name so a copy installed on PATH is used instead.
+///
+/// Also checks two parent folders, so a development build in
+/// `target\release\` finds the project's `engines\` folder.
 pub fn engine_exe(folder: &str, exe: &str) -> PathBuf {
-    let bundled = app_dir().join("engines").join(folder).join(exe);
-    if bundled.is_file() {
-        bundled
-    } else {
-        PathBuf::from(exe)
-    }
+    app_dir()
+        .ancestors()
+        .take(3)
+        .map(|dir| dir.join("engines").join(folder).join(exe))
+        .find(|bundled| bundled.is_file())
+        .unwrap_or_else(|| PathBuf::from(exe))
 }
 
 /// `%LOCALAPPDATA%\FileConverter` for the log and the queue lock.
